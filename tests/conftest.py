@@ -2,16 +2,25 @@
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Generator
 from unittest.mock import AsyncMock, patch
 
 import pytest
+import pytest_socket
 
 from custom_components.ocis.const import (
     CONF_APP_TOKEN,
     CONF_BASE_URL,
     CONF_VERIFY_SSL,
 )
+
+# The Home Assistant test harness imports its event loop policy, which on
+# Windows needs a socket pair; pytest-socket's global block would break every
+# fixture. Tests here never touch the network (the API is mocked), so the
+# block is neutralized on Windows only.
+if sys.platform == "win32":  # pragma: no cover - platform specific
+    pytest_socket.disable_socket = lambda *args, **kwargs: None  # noqa: ARG005
 
 MOCK_CONFIG = {
     CONF_BASE_URL: "https://ocis.example.com",

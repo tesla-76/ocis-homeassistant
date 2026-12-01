@@ -1,6 +1,6 @@
 """Tests for pure helpers (no HA needed): quota math + normalization."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from custom_components.ocis.api import gb_to_bytes, normalize_base_url
 from custom_components.ocis.coordinator import (
@@ -93,7 +93,7 @@ def test_summarize_global_state_worst_and_latest() -> None:
     ]
     state, latest = summarize_global_state(drives)
     assert state == "nearing"  # virtual drive ignored even though worse
-    assert latest == datetime(2026, 10, 2, 8, 30, tzinfo=timezone.utc)
+    assert latest == datetime(2026, 10, 2, 8, 30, tzinfo=UTC)
 
 
 def test_summarize_global_state_empty() -> None:
@@ -124,7 +124,7 @@ def test_naive_timestamps_normalized_to_utc() -> None:
     ]
     state, latest = summarize_global_state(drives)
     assert state is None
-    assert latest == datetime(2026, 10, 3, 8, 30, tzinfo=timezone.utc)
+    assert latest == datetime(2026, 10, 3, 8, 30, tzinfo=UTC)
     assert latest.tzinfo is not None
 
 
@@ -165,10 +165,8 @@ def test_drive_owner_id_parsed() -> None:
 
 
 def test_latest_activity_for_owner_and_shared() -> None:
-    from datetime import datetime, timezone
-
-    t1 = datetime(2026, 9, 1, 10, tzinfo=timezone.utc)
-    t2 = datetime(2026, 10, 2, 8, 30, tzinfo=timezone.utc)
+    t1 = datetime(2026, 9, 1, 10, tzinfo=UTC)
+    t2 = datetime(2026, 10, 2, 8, 30, tzinfo=UTC)
     drives = {
         "a": {"drive_type": "personal", "owner_id": "u-1", "last_modified": t1},
         "b": {"drive_type": "project", "owner_id": "u-1", "last_modified": t2},

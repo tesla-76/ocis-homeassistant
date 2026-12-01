@@ -111,7 +111,7 @@ class OcisApi:
                 return await resp.text()
         except (OcisAuthError, OcisError):
             raise
-        except asyncio.TimeoutError as err:
+        except TimeoutError as err:
             raise OcisConnectionError(f"Timeout for {path}: {err}") from err
         except aiohttp.ClientError as err:
             raise OcisConnectionError(f"Connection failed for {path}: {err}") from err
@@ -135,7 +135,9 @@ class OcisApi:
             "/graph/v1.0/users",
             params={
                 "$top": top,
-                "$select": "id,displayName,accountEnabled,userType,onPremisesSamAccountName",
+                "$select": (
+                    "id,displayName,accountEnabled,userType,onPremisesSamAccountName"
+                ),
             },
         )
         if isinstance(data, dict) and isinstance(data.get("value"), list):
