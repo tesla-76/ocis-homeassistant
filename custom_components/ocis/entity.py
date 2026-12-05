@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from urllib.parse import urlparse
 
-from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
@@ -80,6 +80,9 @@ class OcisEntity(CoordinatorEntity[OcisCoordinator]):
             manufacturer="ownCloud",
             model="Infinite Scale",
             sw_version=sw,
+            # The device stands for a server, not hardware: Home Assistant then
+            # labels sw_version as "Version" instead of "Firmware".
+            entry_type=DeviceEntryType.SERVICE,
             configuration_url=base_url or None,
         )
 
